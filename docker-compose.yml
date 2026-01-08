@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   web:
     build:
@@ -14,26 +16,22 @@ services:
     env_file:
       - .env
     environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
-      DEBUG: ${DEBUG}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: ${REDIS_URL}
+      DJANGO_SETTINGS_MODULE: bugbounty.settings
 
   celery:
     build:
       context: .
       dockerfile: Dockerfile
     command: celery -A bugbounty.celery worker --loglevel=info
+    volumes:
+      - .:/app
     depends_on:
       - db
       - redis
     env_file:
       - .env
     environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
-      DEBUG: ${DEBUG}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: ${REDIS_URL}
+      DJANGO_SETTINGS_MODULE: bugbounty.settings
 
   db:
     image: postgres:15
@@ -52,17 +50,6 @@ services:
     restart: always
     ports:
       - "6379:6379"
-
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    restart: always
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-    ports:
-      - "5055:80"
-    depends_on:
-      - db
 
 volumes:
   postgres_data:
